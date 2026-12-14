@@ -88,11 +88,11 @@ export const siteConfig = {
    * 填好 repoId 和 categoryId 后，将 enabled 改为 true 即可启用
    */
   giscus: {
-    enabled: false,
-    repo: 'your-username/days',
-    repoId: '',
+    enabled: true,
+    repo: 'CXuhuandelifang/days',
+    repoId: 'R_kgDOWSjbGA',
     category: 'Announcements',
-    categoryId: '',
+    categoryId: 'DIC_kwDOWSjbGM4DNczM',
     mapping: 'pathname',
     lang: 'zh-CN',
   } satisfies GiscusConfig,
