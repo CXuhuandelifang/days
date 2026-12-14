@@ -1,0 +1,80 @@
+---
+import { siteConfig } from '../site.config';
+import { withBase } from '../utils/blog';
+
+const currentPath = Astro.url.pathname.endsWith('/')
+  ? Astro.url.pathname
+  : `${Astro.url.pathname}/`;
+
+function isActive(href: string): boolean {
+  const full = withBase(href);
+  if (href === '/') {
+    return currentPath === full;
+  }
+  return currentPath === full || currentPath.startsWith(full);
+}
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="site-brand" href={withBase('/')}>
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>{siteConfig.title}</span>
+    </a>
+
+    <nav class="nav-wrap" aria-label="主导航">
+      {
+        siteConfig.nav.map((item) => (
+          <a
+            class:list={['nav-link', { active: isActive(item.href) }]}
+            href={withBase(item.href)}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+      <button
+        id="theme-toggle"
+        class="icon-btn"
+        type="button"
+        title="切换深浅色主题"
+        aria-label="切换深浅色主题"
+      >
+        <svg id="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        </svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<script is:inline>
+  (() => {
+    const toggleBtn = document.getElementById('theme-toggle');
+    const sunIcon = document.getElementById('icon-sun');
+    const moonIcon = document.getElementById('icon-moon');
+
+    function syncIcons() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (sunIcon && moonIcon) {
+        sunIcon.style.display = isDark ? 'block' : 'none';
+        moonIcon.style.display = isDark ? 'none' : 'block';
+      }
+    }
+
+    syncIcons();
+
+    toggleBtn?.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      syncIcons();
+      window.dispatchEvent(new CustomEvent('theme-change', { detail: { theme: next } }));
+    });
+  })();
+</script>

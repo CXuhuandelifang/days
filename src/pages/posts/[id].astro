@@ -1,0 +1,135 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Comments from '../../components/Comments.astro';
+import { siteConfig } from '../../site.config';
+import { formatDate, getPublishedPosts, getReadingStats, withBase } from '../../utils/blog';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post, index) => ({
+    params: { id: post.id },
+    props: {
+      post,
+      prevPost: index < posts.length - 1 ? posts[index + 1] : null,
+      nextPost: index > 0 ? posts[index - 1] : null,
+    },
+  }));
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+const stats = getReadingStats(post.body);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<BaseLayout title={post.data.title} description={post.data.description || post.data.title}>
+  <article>
+    <header class="page-header">
+      <h1 class="page-title">{post.data.title}</h1>
+      {post.data.description && <p class="page-desc">{post.data.description}</p>}
+
+      <div class="article-meta">
+        <time datetime={post.data.pubDate.toISOString()}>
+          发布于 {formatDate(post.data.pubDate)}
+        </time>
+        {
+          post.data.updatedDate && (
+            <span>更新于 {formatDate(post.data.updatedDate)}</span>
+          )
+        }
+        <a class="badge" href={withBase(`/categories/${encodeURIComponent(post.data.category)}`)}>
+          {post.data.category}
+        </a>
+        <span>{stats.words} 字 · 约 {stats.minutes} 分钟阅读</span>
+        {
+          siteConfig.analytics.busuanzi && (
+            <span id="busuanzi_container_page_pv" style="display:none">
+              阅读 <span id="busuanzi_value_page_pv">-</span>
+            </span>
+          )
+        }
+        {post.data.draft && <span class="badge badge-draft">草稿预览</span>}
+      </div>
+    </header>
+
+    {
+      tocHeadings.length > 1 && (
+        <details class="toc-box" open>
+          <summary>文章目录</summary>
+          <ul class="toc-list">
+            {tocHeadings.map((h) => (
+              <li class={`toc-item depth-${h.depth}`}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )
+    }
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {
+      post.data.tags.length > 0 && (
+        <div class="article-tags" aria-label="文章标签">
+          {post.data.tags.map((tag) => (
+            <a class="badge" href={withBase(`/tags/${encodeURIComponent(tag)}`)}>
+              #{tag}
+            </a>
+          ))}
+        </div>
+      )
+    }
+
+    {
+      (prevPost || nextPost) && (
+        <nav class="post-nav" aria-label="上下篇导航">
+          {prevPost ? (
+            <a class="post-nav-card" href={withBase(`/posts/${prevPost.id}`)}>
+              <span class="post-nav-label">← 上一篇</span>
+              <span class="post-nav-title">{prevPost.data.title}</span>
+            </a>
+          ) : (
+            <div />
+          )}
+
+          {nextPost ? (
+            <a class="post-nav-card next" href={withBase(`/posts/${nextPost.id}`)}>
+              <span class="post-nav-label">下一篇 →</span>
+              <span class="post-nav-title">{nextPost.data.title}</span>
+            </a>
+          ) : (
+            <div />
+          )}
+        </nav>
+      )
+    }
+
+    <Comments />
+  </article>
+
+  <script is:inline>
+    document.querySelectorAll('.prose pre').forEach((pre) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'copy-code-btn';
+      btn.textContent = '复制';
+      btn.addEventListener('click', async () => {
+        const code = pre.querySelector('code')?.textContent || '';
+        try {
+          await navigator.clipboard.writeText(code);
+          btn.textContent = '已复制';
+          setTimeout(() => {
+            btn.textContent = '复制';
+          }, 1500);
+        } catch {
+          btn.textContent = '复制失败';
+        }
+      });
+      pre.appendChild(btn);
+    });
+  </script>
+</BaseLayout>

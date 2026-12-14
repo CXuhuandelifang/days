@@ -1,0 +1,63 @@
+---
+import { siteConfig } from '../site.config';
+
+const { giscus } = siteConfig;
+const isConfigured =
+  giscus.enabled && Boolean(giscus.repo && giscus.repoId && giscus.categoryId);
+---
+
+<section class="comments-section" aria-label="评论区">
+  <h2 class="comments-heading">评论</h2>
+
+  {
+    isConfigured ? (
+      <div id="giscus-container">
+        <script
+          is:inline
+          src="https://giscus.app/client.js"
+          data-repo={giscus.repo}
+          data-repo-id={giscus.repoId}
+          data-category={giscus.category}
+          data-category-id={giscus.categoryId}
+          data-mapping={giscus.mapping}
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang={giscus.lang}
+          crossorigin="anonymous"
+          async
+        ></script>
+        <script is:inline>
+          (() => {
+            function sendTheme(theme) {
+              const iframe = document.querySelector('iframe.giscus-frame');
+              if (!iframe || !iframe.contentWindow) return;
+              iframe.contentWindow.postMessage(
+                { giscus: { setConfig: { theme: theme === 'dark' ? 'dark_dimmed' : 'light' } } },
+                'https://giscus.app'
+              );
+            }
+
+            window.addEventListener('theme-change', (e) => {
+              sendTheme(e.detail?.theme || 'light');
+            });
+
+            window.addEventListener('message', (e) => {
+              if (e.origin === 'https://giscus.app' && e.data?.giscus) {
+                const current = document.documentElement.getAttribute('data-theme') || 'light';
+                sendTheme(current);
+              }
+            });
+          })();
+        </script>
+      </div>
+    ) : (
+      <div class="comments-tip">
+        当前尚未启用评论功能。如需免费开启评论，请在 <code>src/site.config.ts</code> 中配置
+        GitHub Discussions（Giscus）参数并将 <code>giscus.enabled</code> 设为 <code>true</code>。
+      </div>
+    )
+  }
+</section>

@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../site.config';
+import { withBase } from '../utils/blog';
+---
+
+<BaseLayout title="关于" description={`关于 ${siteConfig.title} 与 ${siteConfig.author.name}`}>
+  <header class="page-header">
+    <h1 class="page-title">关于</h1>
+    <p class="page-desc">关于这个博客和写字的人。</p>
+  </header>
+
+  <div class="prose">
+    <h2>你好</h2>
+    <p>
+      这里是 <strong>{siteConfig.title}</strong>，{siteConfig.subtitle}
+    </p>
+    <p>{siteConfig.author.bio}</p>
+
+    <h2>关于本站</h2>
+    <ul>
+      <li>使用 <strong>Astro</strong> 静态站点生成器构建，纯静态输出，加载极快。</li>
+      <li>源码与文章全部以 Markdown 保存在本地与 GitHub，数据完全掌握在自己手中。</li>
+      <li>免费托管于 <strong>GitHub Pages</strong>，零服务器成本。</li>
+      <li>支持站内即时搜索、分类与标签整理、RSS 订阅、访问统计与 Giscus 评论。</li>
+    </ul>
+
+    <h2>快速修改信息</h2>
+    <p>
+      你可以直接编辑项目根目录的 <code>src/site.config.ts</code> 来自定义网站名称、作者简介、导航与评论配置，
+      也可以在 <code>src/pages/about.astro</code> 中自由修改本页内容。
+    </p>
+
+    <h2>联系与订阅</h2>
+    <p>
+      欢迎通过 <a href={withBase('/rss.xml')}>RSS</a> 订阅本站更新，或到任意文章底部留言交流。
+    </p>
+  </div>
+</BaseLayout>

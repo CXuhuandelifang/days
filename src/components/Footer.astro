@@ -1,0 +1,35 @@
+---
+import { siteConfig } from '../site.config';
+import { withBase } from '../utils/blog';
+
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <span>© {currentYear} {siteConfig.author.name}</span>
+      <span> · </span>
+      <span>Powered by Astro</span>
+    </div>
+
+    <div class="footer-stats">
+      {
+        siteConfig.analytics.busuanzi && (
+          <>
+            <span id="busuanzi_container_site_pv" style="display:none">
+              总访问 <span id="busuanzi_value_site_pv">-</span>
+            </span>
+            <span id="busuanzi_container_site_uv" style="display:none">
+              访客 <span id="busuanzi_value_site_uv">-</span>
+            </span>
+          </>
+        )
+      }
+      <span class="footer-links">
+        <a href={withBase('/rss.xml')}>RSS</a>
+        <a href={withBase('/sitemap-index.xml')}>Sitemap</a>
+      </span>
+    </div>
+  </div>
+</footer>

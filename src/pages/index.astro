@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from '../components/PostList.astro';
+import { siteConfig } from '../site.config';
+import { getCategoryCounts, getPublishedPosts, withBase } from '../utils/blog';
+
+const allPosts = await getPublishedPosts({ prioritizePinned: true });
+const recentPosts = allPosts.slice(0, siteConfig.homePostCount);
+const categories = getCategoryCounts(allPosts);
+const initial = siteConfig.author.name.slice(0, 1).toUpperCase();
+---
+
+<BaseLayout>
+  <section class="hero">
+    <div class="hero-top">
+      <div class="avatar" aria-hidden="true">
+        {
+          siteConfig.author.avatar ? (
+            <img src={withBase(siteConfig.author.avatar)} alt={siteConfig.author.name} />
+          ) : (
+            <span>{initial}</span>
+          )
+        }
+      </div>
+      <div>
+        <h1 class="hero-title">{siteConfig.title}</h1>
+        <p class="hero-subtitle">{siteConfig.subtitle}</p>
+      </div>
+    </div>
+
+    {siteConfig.author.bio && <p class="hero-bio">{siteConfig.author.bio}</p>}
+
+    <div class="hero-links">
+      {
+        siteConfig.socials.map((item) => (
+          <a
+            href={withBase(item.href)}
+            target={item.href.startsWith('http') ? '_blank' : undefined}
+            rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+      <a href={withBase('/search')}>搜索（按 / 键）</a>
+    </div>
+  </section>
+
+  <section aria-label="最新文章">
+    <div class="section-header">
+      <h2 class="section-title">最新文章</h2>
+      <a class="section-more" href={withBase('/posts')}>
+        全部 {allPosts.length} 篇 →
+      </a>
+    </div>
+
+    {
+      recentPosts.length > 0 ? (
+        <PostList posts={recentPosts} />
+      ) : (
+        <p class="page-desc">还没有发布文章，快去 <code>src/content/posts/</code> 写下第一篇吧。</p>
+      )
+    }
+  </section>
+
+  {
+    categories.length > 0 && (
+      <section style="margin-top: 2.5rem;" aria-label="文章分类">
+        <div class="section-header">
+          <h2 class="section-title">常用分类</h2>
+          <a class="section-more" href={withBase('/categories')}>
+            全部分类 →
+          </a>
+        </div>
+        <div class="chip-grid">
+          {categories.map((cat) => (
+            <a class="chip" href={withBase(`/categories/${encodeURIComponent(cat.name)}`)}>
+              <span>{cat.name}</span>
+              <span class="chip-count">{cat.count}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>

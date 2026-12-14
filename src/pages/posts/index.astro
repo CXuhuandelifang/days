@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatMonthDay, getPublishedPosts, groupPostsByYear, withBase } from '../../utils/blog';
+
+const posts = await getPublishedPosts();
+const groups = groupPostsByYear(posts);
+---
+
+<BaseLayout title="文章归档" description={`共 ${posts.length} 篇文章`}>
+  <header class="page-header">
+    <h1 class="page-title">文章归档</h1>
+    <p class="page-desc">共 {posts.length} 篇文章，按发布时间倒序排列。</p>
+  </header>
+
+  {
+    groups.map((group) => (
+      <section class="year-group">
+        <h2 class="year-heading">
+          <span>{group.year}</span>
+          <span class="year-count">{group.posts.length} 篇</span>
+        </h2>
+        <ul class="archive-list">
+          {group.posts.map((post) => (
+            <li>
+              <a class="archive-row" href={withBase(`/posts/${post.id}`)}>
+                <time class="archive-date" datetime={post.data.pubDate.toISOString()}>
+                  {formatMonthDay(post.data.pubDate)}
+                </time>
+                <span class="archive-title">
+                  {post.data.title}
+                  {post.data.draft && <span class="badge badge-draft" style="margin-left: 0.4rem;">草稿</span>}
+                </span>
+                <span class="archive-cat">{post.data.category}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</BaseLayout>

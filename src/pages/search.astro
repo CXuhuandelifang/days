@@ -1,0 +1,137 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../utils/blog';
+---
+
+<BaseLayout title="站内搜索" description="搜索博客文章标题、标签、分类与正文内容">
+  <header class="page-header">
+    <h1 class="page-title">站内搜索</h1>
+    <p class="page-desc">支持按标题、分类、标签和正文关键词实时检索（空格分隔多个词）。</p>
+  </header>
+
+  <div class="search-box">
+    <input
+      id="search-input"
+      class="search-input"
+      type="search"
+      placeholder="输入关键词开始搜索..."
+      autocomplete="off"
+      autofocus
+    />
+  </div>
+
+  <p id="search-status" class="search-status">正在加载文章索引...</p>
+  <ul id="search-results" class="post-list"></ul>
+
+  <script is:inline define:vars={{ indexUrl: withBase('/search-index.json') }}>
+    (() => {
+      const input = document.getElementById('search-input');
+      const status = document.getElementById('search-status');
+      const list = document.getElementById('search-results');
+      let posts = [];
+
+      function renderResults(items, query) {
+        if (!list || !status) return;
+        list.replaceChildren();
+
+        if (!query) {
+          status.textContent = `共索引 ${posts.length} 篇文章，输入关键词即可过滤。`;
+        } else {
+          status.textContent = `找到 ${items.length} 篇匹配「${query}」的文章`;
+        }
+
+        if (items.length === 0) {
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        for (const item of items) {
+          const li = document.createElement('li');
+          li.className = 'post-item';
+
+          const meta = document.createElement('div');
+          meta.className = 'post-item-meta';
+
+          const time = document.createElement('time');
+          time.textContent = item.date;
+          meta.appendChild(time);
+
+          const dot = document.createElement('span');
+          dot.textContent = '·';
+          meta.appendChild(dot);
+
+          const cat = document.createElement('span');
+          cat.className = 'badge';
+          cat.textContent = item.category;
+          meta.appendChild(cat);
+
+          const h2 = document.createElement('h2');
+          h2.className = 'post-item-title';
+          const a = document.createElement('a');
+          a.href = item.url;
+          a.textContent = item.title;
+          h2.appendChild(a);
+
+          li.appendChild(meta);
+          li.appendChild(h2);
+
+          const summaryText = item.description || item.body.slice(0, 120);
+          if (summaryText) {
+            const p = document.createElement('p');
+            p.className = 'post-item-desc';
+            p.textContent = summaryText;
+            li.appendChild(p);
+          }
+
+          fragment.appendChild(li);
+        }
+
+        list.appendChild(fragment);
+      }
+
+      function filterPosts(rawQuery) {
+        const query = rawQuery.trim();
+        if (!query) {
+          renderResults(posts, '');
+          return;
+        }
+
+        const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+        const matched = posts.filter((item) => {
+          const haystack = [
+            item.title,
+            item.description,
+            item.category,
+            ...(item.tags || []),
+            item.body,
+          ]
+            .join(' ')
+            .toLowerCase();
+          return terms.every((t) => haystack.includes(t));
+        });
+
+        renderResults(matched, query);
+      }
+
+      fetch(indexUrl)
+        .then((res) => res.json())
+        .then((data) => {
+          posts = Array.isArray(data) ? data : [];
+          const params = new URLSearchParams(window.location.search);
+          const initialQuery = params.get('q') || '';
+          if (input && initialQuery) {
+            input.value = initialQuery;
+          }
+          filterPosts(initialQuery);
+        })
+        .catch(() => {
+          if (status) status.textContent = '搜索索引加载失败，请刷新页面重试。';
+        });
+
+      input?.addEventListener('input', (e) => {
+        const val = e.target.value || '';
+        filterPosts(val);
+      });
+    })();
+  </script>
+</BaseLayout>
