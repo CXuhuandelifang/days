@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" fill="none">
+  <rect width="720" height="260" rx="16" fill="#f2f1ec"/>
+  <rect x="24" y="24" width="320" height="212" rx="12" fill="#fafaf8" stroke="#e6e4dd"/>
+  <rect x="376" y="24" width="320" height="212" rx="12" fill="#fafaf8" stroke="#e6e4dd"/>
+  <circle cx="48" cy="48" r="6" fill="#2b5b4e"/>
+  <text x="64" y="53" fill="#585852" font-family="sans-serif" font-size="13" font-weight="600">Markdown 源码</text>
+  <text x="44" y="92" fill="#2b5b4e" font-family="monospace" font-size="14">## 今日笔记</text>
+  <text x="44" y="122" fill="#1c1c1a" font-family="monospace" font-size="14">保持**简单**，专注内容。</text>
+  <text x="44" y="152" fill="#585852" font-family="monospace" font-size="14">- 记录灵感</text>
+  <text x="44" y="180" fill="#585852" font-family="monospace" font-size="14">- 持续输出</text>
+  <circle cx="400" cy="48" r="6" fill="#2b5b4e"/>
+  <text x="416" y="53" fill="#585852" font-family="sans-serif" font-size="13" font-weight="600">网页渲染效果</text>
+  <text x="396" y="94" fill="#1c1c1a" font-family="sans-serif" font-size="20" font-weight="700">今日笔记</text>
+  <line x1="396" y1="106" x2="668" y2="106" stroke="#e6e4dd"/>
+  <text x="396" y="132" fill="#1c1c1a" font-family="sans-serif" font-size="14">保持 <tspan font-weight="700">简单</tspan>，专注内容。</text>
+  <circle cx="402" cy="158" r="3" fill="#2b5b4e"/>
+  <text x="414" y="163" fill="#1c1c1a" font-family="sans-serif" font-size="14">记录灵感</text>
+  <circle cx="402" cy="186" r="3" fill="#2b5b4e"/>
+  <text x="414" y="191" fill="#1c1c1a" font-family="sans-serif" font-size="14">持续输出</text>
+  <path d="M350 130h20m0 0l-6-6m6 6l-6 6" stroke="#2b5b4e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
